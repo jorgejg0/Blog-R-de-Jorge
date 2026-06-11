@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.32">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Jorge Jiménez García">
+<meta name="dcterms.date" content="2026-06-06">
+<meta name="description" content="Estimación e interpretación de un modelo de regresión lineal múltiple con datos económicos en R.">
+
+<title>Regresión Lineal Múltiple – Blog de Jorge</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-9d882aefbe6880e209bb4e231fcedeb2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Blog de Jorge</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">Sobre mí</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../cv.html"> 
+<span class="menu-text">Currículum Vitae</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="http://linkedin.com/in/jorge-jiménez-garcía-290619373"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">Regresión Lineal Múltiple</h1>
+                  <div>
+        <div class="description">
+          Estimación e interpretación de un modelo de regresión lineal múltiple con datos económicos en R.
+        </div>
+      </div>
+                          <div class="quarto-categories">
+                <div class="quarto-category">R</div>
+                <div class="quarto-category">Regresión</div>
+                <div class="quarto-category">Regresión lineal múltiple</div>
+                <div class="quarto-category">Econometría</div>
+                <div class="quarto-category">Modelo lineal</div>
+                <div class="quarto-category">Análisis de datos</div>
+              </div>
+                  </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      <div>
+      <div class="quarto-title-meta-heading">Author</div>
+      <div class="quarto-title-meta-contents">
+               <p>Jorge Jiménez García </p>
+            </div>
+    </div>
+      
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">June 6, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content">
+
+
+
+
+
+<p><img src="image.png" class="img-fluid"></p>
+<section id="introducción" class="level2">
+<h2 class="anchored" data-anchor-id="introducción">Introducción</h2>
+<p>Primero usamos la <strong>estadística descriptiva</strong> para conocer mejor las variables y después aplicamos <strong>inferencia estadística</strong> para hacer contrastes y tomar decisiones a partir de una muestra.</p>
+<p>Ahora damos un paso más con la <strong>regresión lineal múltiple</strong>. En este caso ya no queremos estudiar una variable de forma aislada, sino analizar cómo una variable puede explicarse a partir deotras.</p>
+<p>Por ejemplo, en economía y empresa podemos necesitar explicar el empleo, las ventas, los ingresos o la producción a partir de distintos factores. La regresión lineal múltiple es la que nos permite construir un modelo para estudiar ese tipo de relaciones.</p>
+<p><a href="../estadistica_descriptiva/" class="btn btn-outline-primary">Ver entrada de Estadística Descriptiva</a></p>
+<p><a href="../inferencia/" class="btn btn-outline-primary">Ver entrada de Inferencia Estadística</a></p>
+</section>
+<section id="qué-es-la-regresión-lineal-múltiple" class="level2">
+<h2 class="anchored" data-anchor-id="qué-es-la-regresión-lineal-múltiple">¿Qué es la regresión lineal múltiple?</h2>
+<p>La <strong>regresión lineal múltiple</strong> es una técnica que permite explicar una variable dependiente a partir de varias variables independientes.</p>
+<p>En una regresión lineal simple solo tenemos una variable explicativa. En cambio, en una regresión lineal múltiple usamos más de una. La idea general sería:</p>
+<pre class="text"><code>Variable dependiente = Constante + Variables independientes + Error</code></pre>
+<p>En este post vamos a trabajar con un modelo en el que queremos explicar la variable <code>Employed</code> a partir de <code>GNP.deflator</code>, <code>GNP</code> y <code>Population</code>.</p>
+<pre class="text"><code>Employed~GNP.deflator+GNP+Population</code></pre>
+</section>
+<section id="para-qué-sirve" class="level2">
+<h2 class="anchored" data-anchor-id="para-qué-sirve">¿Para qué sirve?</h2>
+<p>La regresión lineal múltiple sirve para estudiar relaciones entre variables cuando creemos que una sola variable explicativa no es suficiente.</p>
+<p>En la práctica, esto es muy habitual. Por ejemplo, las ventas de una empresa pueden depender del precio, la publicidad y la renta de los consumidores. El empleo de un país puede depender de la población, la producción o el nivel general de precios.</p>
+<p>Con este tipo de modelo podemos:</p>
+<ul>
+<li>Estudiar qué variables influyen sobre una variable dependiente.</li>
+<li>Analizar si una relación es positiva o negativa.</li>
+<li>Comprobar si una variable es significativa.</li>
+<li>Obtener valores estimados.</li>
+<li>Interpretar el ajuste general del modelo.</li>
+</ul>
+</section>
+<section id="aplicación-en-r" class="level2">
+<h2 class="anchored" data-anchor-id="aplicación-en-r">Aplicación en R</h2>
+<section id="paquetes-necesarios" class="level3">
+<h3 class="anchored" data-anchor-id="paquetes-necesarios">Paquetes necesarios</h3>
+<p>Para estimar una regresión lineal múltiple en R no necesitamos instalar ningún paquete adicional.</p>
+<p>Algunas de las funciones que utilizaremos son:</p>
+<ul>
+<li><code>lm()</code>, para estimar el modelo de regresión.</li>
+<li><code>summary()</code>, para ver el resumen del modelo.</li>
+<li><code>confint()</code>, para obtener intervalos de confianza.</li>
+<li><code>plot()</code>, para representar datos y resultados.</li>
+<li><code>cbind()</code>, para unir columnas.</li>
+<li><code>crossprod()</code>, para calcular la suma de cuadrados de los residuos.</li>
+</ul>
+</section>
+</section>
+<section id="datos-utilizados" class="level2">
+<h2 class="anchored" data-anchor-id="datos-utilizados">Datos utilizados</h2>
+<p>Para este ejemplo vamos a utilizar la base de datos <code>longley</code>, que viene incorporada en R.</p>
+<p>Primero vemos las primeras filas de la base de datos, con <code>head(longley)</code> vemos las primeras observaciones y los nombres de las variables disponibles:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(longley)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     GNP.deflator     GNP Unemployed Armed.Forces Population Year Employed
+1947         83.0 234.289      235.6        159.0    107.608 1947   60.323
+1948         88.5 259.426      232.5        145.6    108.632 1948   61.122
+1949         88.2 258.054      368.2        161.6    109.773 1949   60.171
+1950         89.5 284.599      335.1        165.0    110.929 1950   61.187
+1951         96.2 328.975      209.9        309.9    112.075 1951   63.221
+1952         98.1 346.999      193.2        359.4    113.270 1952   63.639</code></pre>
+</div>
+</div>
+<p>La base contiene varias variables económicas, entre ellas:</p>
+<ul>
+<li><code>Employed</code>, que será la variable que queremos explicar.</li>
+<li><code>GNP.deflator</code>, deflactor del producto nacional bruto.</li>
+<li><code>GNP</code>, producto nacional bruto.</li>
+<li><code>Population</code>, población.</li>
+<li>Otras variables como <code>Unemployed</code>, <code>Armed.Forces</code> y <code>Year</code>.</li>
+</ul>
+<p>Para trabajar de forma más cómoda con la base de datos, usamos:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">attach</span>(longley)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Con <code>attach(longley)</code> le decimos a R que vamos a utilizar las variables que están dentro de la base <code>longley</code>.</p>
+</section>
+<section id="estimación-del-modelo" class="level2">
+<h2 class="anchored" data-anchor-id="estimación-del-modelo">Estimación del modelo</h2>
+<p>Vamos a estimar un modelo en el que la variable dependiente es <code>Employed</code>. Las variables explicativas serán por tanto <code>GNP.deflator</code>, <code>GNP</code> y <code>Population</code>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>regresion <span class="ot">=</span> <span class="fu">lm</span>(Employed<span class="sc">~</span>GNP.deflator<span class="sc">+</span>GNP<span class="sc">+</span>Population)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(regresion)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = Employed ~ GNP.deflator + GNP + Population)
+
+Residuals:
+     Min       1Q   Median       3Q      Max 
+-0.75233 -0.34965 -0.01369  0.29628  0.97765 
+
+Coefficients:
+              Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)  102.03085   15.77995   6.466 3.09e-05 ***
+GNP.deflator  -0.14815    0.09851  -1.504 0.158476    
+GNP            0.08235    0.01631   5.050 0.000285 ***
+Population    -0.45626    0.14851  -3.072 0.009676 ** 
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 0.5212 on 12 degrees of freedom
+Multiple R-squared:  0.9824,    Adjusted R-squared:  0.978 
+F-statistic:   223 on 3 and 12 DF,  p-value: 8.711e-11</code></pre>
+</div>
+</div>
+<p>La función <code>lm()</code> estima el modelo de regresión lineal. Dentro del paréntesis escribimos primero la variable dependiente, después el símbolo <code>~</code> y luego las variables explicativas.</p>
+<p>En este caso tenemos:</p>
+<pre class="text"><code>Employed~GNP.deflator+GNP+Population</code></pre>
+<p>significa que queremos explicar <code>Employed</code> a partir de <code>GNP.deflator</code>, <code>GNP</code> y <code>Population</code>.</p>
+<p>Después usamos <code>summary(regresion)</code> para ver los resultados del modelo.</p>
+</section>
+<section id="interpretación-del-modelo" class="level2">
+<h2 class="anchored" data-anchor-id="interpretación-del-modelo">Interpretación del modelo</h2>
+<p>En el resultado de <code>summary(regresion)</code> aparecen varias partes importantes:</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = Employed ~ GNP.deflator + GNP + Population)
+
+Residuals:
+     Min       1Q   Median       3Q      Max 
+-0.75233 -0.34965 -0.01369  0.29628  0.97765 
+
+Coefficients:
+              Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)  102.03085   15.77995   6.466 3.09e-05 ***
+GNP.deflator  -0.14815    0.09851  -1.504 0.158476    
+GNP            0.08235    0.01631   5.050 0.000285 ***
+Population    -0.45626    0.14851  -3.072 0.009676 ** 
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 0.5212 on 12 degrees of freedom
+Multiple R-squared:  0.9824,    Adjusted R-squared:  0.978 
+F-statistic:   223 on 3 and 12 DF,  p-value: 8.711e-11</code></pre>
+</div>
+</div>
+<p>La primera parte muestra los <strong>residuos</strong> del modelo. Los residuos son las diferencias entre los valores reales y los valores estimados. Nos sirven para ver si el modelo se está ajustando bien o si deja errores grandes.</p>
+<p>Después aparece la tabla de <strong>coeficientes</strong>. En ella podemos ver la estimación de cada variable, su error estándar, el estadístico <code>t</code> y el p-valor.</p>
+<p>En este modelo, el coeficiente de <code>GNP</code> es positivo. Esto significa que, manteniendo constantes las demás variables, cuando <code>GNP</code> aumenta, la variable <code>Employed</code> tiende a aumentar.</p>
+<p>En cambio, el coeficiente de <code>Population</code> aparece con signo negativo. Esto indica una relación negativa dentro del modelo estimado, aunque esta interpretación debe hacerse con cuidado, porque las variables económicas pueden estar muy relacionadas entre sí.</p>
+<p>También nos fijamos en los p-valores. En este resultado, <code>GNP</code> y <code>Population</code> tienen p-valores menores que <strong>0,05</strong>, por lo que podemos decir que son variables significativas dentro del modelo. En cambio, <code>GNP.deflator</code> tiene un p-valor mayor que <strong>0,05</strong>, por lo que no podemos decir que sea significativa en este modelo.</p>
+<p>Otro dato importante es el <strong>R-squared</strong>. En este caso, el modelo tiene un R cuadrado muy alto, aproximadamente <strong>0,9824</strong>. Esto quiere decir que el modelo explica una parte muy elevada de la variabilidad de <code>Employed</code>.</p>
+<p>Aun así, un R cuadrado alto no significa automáticamente que el modelo sea perfecto. También hay que revisar otros aspectos, como los residuos o la posible relación entre las variables explicativas.</p>
+</section>
+<section id="coeficientes-del-modelo" class="level2">
+<h2 class="anchored" data-anchor-id="coeficientes-del-modelo">Coeficientes del modelo</h2>
+<p>Podemos extraer directamente los coeficientes estimados del modelo con:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>regresion<span class="sc">$</span>coefficients</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> (Intercept) GNP.deflator          GNP   Population 
+102.03084850  -0.14815069   0.08234892  -0.45626319 </code></pre>
+</div>
+</div>
+<p>Este código nos muestra los valores estimados para el intercepto y para cada una de las variables explicativas.</p>
+<p>El “intercept” representa el valor estimado de <code>Employed</code> cuando las variables explicativas valen cero.</p>
+<p>Los demás coeficientes indican cómo cambia <code>Employed</code> cuando aumenta cada variable explicativa, manteniendo constantes las demás.</p>
+</section>
+<section id="intervalos-de-confianza" class="level2">
+<h2 class="anchored" data-anchor-id="intervalos-de-confianza">Intervalos de confianza</h2>
+<p>También podemos calcular intervalos de confianza para los coeficientes, con <code>confint(regresion)</code> obtenemos un intervalo para cada coeficiente del modelo.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">confint</span>(regresion)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                   2.5 %       97.5 %
+(Intercept)  67.64929553 136.41240148
+GNP.deflator -0.36279525   0.06649387
+GNP           0.04681764   0.11788020
+Population   -0.77983779  -0.13268859</code></pre>
+</div>
+</div>
+<p>Estos intervalos nos dan una idea de entre qué valores podría estar el verdadero coeficiente. Si el intervalo de una variable no contiene el cero, suele ser una señal de que esa variable puede ser significativa.</p>
+<p>En este caso, los intervalos de <code>GNP</code> y <code>Population</code> no incluyen el 0, mientras que el intervalo de <code>GNP.deflator</code> sí lo incluye. Esto coincide con lo que veíamos antes en los p-valores cuyo valor de <code>GNP.deflator</code>no era significativamente distinto de 0.</p>
+</section>
+<section id="residuos-del-modelo" class="level2">
+<h2 class="anchored" data-anchor-id="residuos-del-modelo">Residuos del modelo</h2>
+<p>Una vez estimado el modelo, podemos analizar los <strong>residuos</strong>. Los residuos son la diferencia entre los valores reales de <code>Employed</code> y los valores que estima el modelo.</p>
+<p>Para obtenerlos usamos:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>regresion<span class="sc">$</span>residuals</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>          1           2           3           4           5           6 
+ 0.39278202  0.40381951  0.04195332 -0.40796263 -0.51279108 -0.75232720 
+          7           8           9          10          11          12 
+ 0.04916522 -0.33020890 -0.19031827  0.97764692  0.69075717 -0.06933910 
+         13          14          15          16 
+-0.15686929  0.26411425  0.10436065 -0.50478258 </code></pre>
+</div>
+</div>
+<p>Con <code>regresion$residuals</code> vemos los residuos de cada observación. Si un residuo es positivo, significa que el valor real está por encima del valor estimado. Si es negativo, significa que el valor real está por debajo del valor estimado.</p>
+<p>También podemos calcular la suma de cuadrados de los residuos con la función <code>crossprod()</code>. Esta nos permite obtener esta suma de cuadrados. En este caso, cuanto menor sea este valor, menor será el error total que deja el modelo.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">crossprod</span>(regresion<span class="sc">$</span>residuals)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>         [,1]
+[1,] 3.259976</code></pre>
+</div>
+</div>
+<p>Esto nos ayuda a tener una idea de cuánto se equivoca la regresión al estimar la variable <code>Employed</code>.</p>
+</section>
+<section id="valores-estimados" class="level2">
+<h2 class="anchored" data-anchor-id="valores-estimados">Valores estimados</h2>
+<p>Además de los residuos, también podemos obtener los <strong>valores estimados</strong> por el modelo.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>regresion<span class="sc">$</span>fitted.values</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       1        2        3        4        5        6        7        8 
+59.93022 60.71818 60.12905 61.59496 63.73379 64.39133 64.93983 64.09121 
+       9       10       11       12       13       14       15       16 
+66.20932 66.87935 67.47824 66.58234 68.81187 69.29989 69.22664 71.05578 </code></pre>
+</div>
+</div>
+<p>Con <code>regresion$fitted.values</code> vemos los valores de <code>Employed</code> que predice la regresión para cada observación.</p>
+<p>Es decir, por un lado tenemos los valores reales de <code>Employed</code>, y por otro lado los valores estimados por el modelo. Compararlos nos ayuda a ver si la regresión se ajusta bien a los datos.</p>
+<p>Podemos unir los valores reales, los valores estimados y los residuos en una misma tabla:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cbind</span>(Employed, regresion<span class="sc">$</span>fitted.values, regresion<span class="sc">$</span>residuals)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   Employed                     
+1    60.323 59.93022  0.39278202
+2    61.122 60.71818  0.40381951
+3    60.171 60.12905  0.04195332
+4    61.187 61.59496 -0.40796263
+5    63.221 63.73379 -0.51279108
+6    63.639 64.39133 -0.75232720
+7    64.989 64.93983  0.04916522
+8    63.761 64.09121 -0.33020890
+9    66.019 66.20932 -0.19031827
+10   67.857 66.87935  0.97764692
+11   68.169 67.47824  0.69075717
+12   66.513 66.58234 -0.06933910
+13   68.655 68.81187 -0.15686929
+14   69.564 69.29989  0.26411425
+15   69.331 69.22664  0.10436065
+16   70.551 71.05578 -0.50478258</code></pre>
+</div>
+</div>
+<p>Con <code>cbind()</code> juntamos varias columnas. En este caso juntamos:</p>
+<ul>
+<li>los valores reales de <code>Employed</code>.</li>
+<li>los valores estimados por el modelo.</li>
+<li>los residuos.</li>
+</ul>
+<p>Así podemos ver de forma más clara dónde el modelo estima mejor y dónde se equivoca más.</p>
+</section>
+<section id="representación-gráfica" class="level2">
+<h2 class="anchored" data-anchor-id="representación-gráfica">Representación gráfica</h2>
+<p>También podemos representar gráficamente los valores reales y los valores estimados para ver el ajuste del modelo de forma más visual.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(Employed,</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>     <span class="at">type =</span> <span class="st">"l"</span>,</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>     <span class="at">col =</span> <span class="st">"darkgreen"</span>,</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>     <span class="at">ylab =</span> <span class="st">"Employed"</span>,</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"Observación"</span>,</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">"Valores reales y estimados"</span>)</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(regresion<span class="sc">$</span>fitted.values,</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>      <span class="at">col =</span> <span class="st">"red"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>La función <code>plot()</code> representa primero los valores reales de <code>Employed</code>.</p>
+<p>Con <code>type = "l"</code> indicamos que queremos un gráfico de líneas. Si no pusiéramos este argumento, R nos representaría los datos con puntos.</p>
+<p>Con <code>col = "darkgreen"</code> podemos ver en verde oscuro la línea de los valores reales.</p>
+<p>Después usamos <code>lines()</code> para añadir al mismo gráfico los valores estimados por el modelo. En este caso los pondremos en rojo con <code>col = "red"</code>.</p>
+<p>En el resultado vemos dos líneas: una para los valores reales y otra para los valores estimados. Si ambas líneas están bastante cerca, significa que el modelo se ajusta bien a los datos:</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/unnamed-chunk-12-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>En este caso, las dos líneas suelen moverse de forma parecida, lo que encaja con el valor alto del R cuadrado que habíamos visto antes.</p>
+</section>
+<section id="predicción" class="level2">
+<h2 class="anchored" data-anchor-id="predicción">Predicción</h2>
+<p>Una vez estimado el modelo, también podemos utilizarlo para obtener predicciones.</p>
+<p>Para ello podemos crear un nuevo conjunto de valores para las variables explicativas:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>nuevos.datos <span class="ot">=</span> <span class="fu">data.frame</span>(<span class="at">GNP.deflator =</span> <span class="dv">120</span>, <span class="at">GNP =</span> <span class="dv">700</span>, <span class="at">Population =</span> <span class="dv">130</span>)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">predict</span>(regresion, nuevos.datos)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Con <code>data.frame()</code> creamos una pequeña tabla con los valores nuevos de las variables explicativas.</p>
+<p>Después usamos <code>predict()</code> para obtener el valor estimado de <code>Employed</code> para esos datos.</p>
+<p>En este caso, R nos devuelve una predicción de la variable <code>Employed</code> a partir del modelo que hemos estimado:</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>      1 
+82.5828 </code></pre>
+</div>
+</div>
+<p>El resultado de la predicción es <strong>82,5828</strong>. Esto significa que, si el deflactor del Producto Nacional Bruto es 120, el Producto Nacional Bruto es 700 y la población es de 130, según nuestro modelo el empleo será de 82,58.</p>
+</section>
+<section id="aplicaciones-reales" class="level2">
+<h2 class="anchored" data-anchor-id="aplicaciones-reales">Aplicaciones reales</h2>
+<p>La regresión lineal múltiple se utiliza mucho en economía, empresa e investigación porque permite estudiar cómo unas varias variables influyen sobre otra y también como se explican o de que dependen las variables.</p>
+<p>Por ejemplo, en una <strong>empresa</strong> podría utilizarse para explicar las ventas a partir del precio, la publicidad y el número de clientes. En <strong>economía</strong>, puede servir para estudiar el empleo, el consumo, la renta o la producción. En <strong>finanzas</strong>, podría usarse para analizar rentabilidades o riesgos a partir de distintos factores.</p>
+<p>En resumen, la regresión lineal múltiple nos ayuda a construir un modelo para estudiar relaciones entre variables y poder hacer estimaciones.</p>
+</section>
+<section id="referencias" class="level2">
+<h2 class="anchored" data-anchor-id="referencias">Referencias</h2>
+<p>Salmerón Gómez, R. <em>Un rincón para R</em>. Regresión lineal simple: <a href="https://rnoremlas.quarto.pub/un_rincon_para_r/posts/13_regresion/" class="uri">https://rnoremlas.quarto.pub/un_rincon_para_r/posts/13_regresion/</a>.</p>
+<p>Salmerón Gómez, R. <em>Un rincón para R</em>. Regresión lineal múltiple: <a href="https://rnoremlas.quarto.pub/un_rincon_para_r/posts/14_regresion/" class="uri">https://rnoremlas.quarto.pub/un_rincon_para_r/posts/14_regresion/</a>.</p>
+<p>Materiales de la asignatura utilizados para el desarrollo de los ejemplos de regresión en R.</p>
+<p>Imagen de portada: <a href="https://www.magnific.com">Designed by Magnific</a>.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
